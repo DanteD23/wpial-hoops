@@ -7,6 +7,7 @@ export default function Home() {
   const [activeClass, setActiveClass] = useState("6A");
   const [search, setSearch] = useState("");
   const selected = classifications.find((item) => item.name === activeClass) ?? classifications[0];
+  const teamHref = (name: string) => `/teams/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`;
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return selected.sections.map((section) => ({
@@ -48,7 +49,7 @@ export default function Home() {
         </div>
         <div className="directory-heading"><div><p className="eyebrow">CLASS {selected.name}</p><h3>{selected.teamCount} schools <span>·</span> {selected.sections.length} sections</h3></div><label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a school..." aria-label="Find a school"/></label></div>
         <div className="section-grid">
-          {filtered.map((section) => <article className="section-card" key={section.name}><div className="card-heading"><h4>{section.name}</h4><span>{section.teams.length} schools</span></div><ul>{section.teams.map((team) => <li key={team.name}><span>{team.name}{team.voluntaryUpgrade && <small className="upgrade" title="Voluntary classification upgrade">VU</small>}</span><span className="team-arrow">↗</span></li>)}</ul></article>)}
+          {filtered.map((section) => <article className="section-card" key={section.name}><div className="card-heading"><h4>{section.name}</h4><span>{section.teams.length} schools</span></div><ul>{section.teams.map((team) => <li key={team.name}><a className="team-link" href={teamHref(team.name)}>{team.name}{team.voluntaryUpgrade && <small className="upgrade" title="Voluntary classification upgrade">VU</small>}</a><span className="team-arrow">↗</span></li>)}</ul></article>)}
           {filtered.length === 0 && <p className="empty-state">No schools match “{search}” in Class {selected.name}.</p>}
         </div>
         <p className="data-note">Team alignment transcribed from the WPIAL 2026–27 boys basketball alignment supplied for this project. VU indicates a voluntary upgrade marked with ** in the source.</p>
